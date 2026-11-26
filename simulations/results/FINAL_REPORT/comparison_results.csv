@@ -1,0 +1,9 @@
+Metric,Baseline,Link Failure
+Gold throughput (Mbps),40.84992,28.5936
+Silver throughput (Mbps),30.4752,21.33216
+Best Effort throughput (Mbps),23.4576,16.41984
+Gold SLA violations,0.0,3.0
+Silver SLA violations,0.0,3.0
+Best Effort SLA violations,0.0,0.0
+Traffic engineering actions,1.0,3.0
+Final BE rate (bps),50000000.0,50000000.0

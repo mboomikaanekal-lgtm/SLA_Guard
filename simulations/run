@@ -1,0 +1,4 @@
+#!/bin/sh
+cd `dirname $0`
+../src/sla_guard -n .:../src $*
+# for shared lib, use: opp_run -l ../src/sla_guard -n .:../src $*

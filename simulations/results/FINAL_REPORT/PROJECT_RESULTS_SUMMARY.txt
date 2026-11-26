@@ -1,0 +1,35 @@
+SLA-GUARD PROJECT RESULTS
+========================
+
+Normal baseline compared with backbone link failure test.
+Failure configured at 40s; recovery configured at 43s.
+
+Baseline
+--------
+GOLD_throughput_Mbps: 40.84992
+SILVER_throughput_Mbps: 30.4752
+BESTEFFORT_throughput_Mbps: 23.4576
+GOLD_SLA_violations: 0.0
+SILVER_SLA_violations: 0.0
+BESTEFFORT_SLA_violations: 0.0
+traffic_engineering_actions: 1.0
+final_best_effort_rate_bps: 50000000.0
+unknown_packets: 0.0
+mismatched_packets: 0.0
+
+Link Failure
+------------
+GOLD_throughput_Mbps: 28.5936
+SILVER_throughput_Mbps: 21.33216
+BESTEFFORT_throughput_Mbps: 16.41984
+GOLD_SLA_violations: 3.0
+SILVER_SLA_violations: 3.0
+BESTEFFORT_SLA_violations: 0.0
+traffic_engineering_actions: 3.0
+final_best_effort_rate_bps: 50000000.0
+unknown_packets: 0.0
+mismatched_packets: 0.0
+
+Traffic vector analysis:
+Compare per_second_traffic.csv and graph 03 for the outage and recovery pattern.
+Note: aggregate throughput includes the outage interval.

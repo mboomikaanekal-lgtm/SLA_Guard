@@ -1,0 +1,126 @@
+
+[General]
+network = sla_guard.SLA_GuardNetwork
+sim-time-limit = 100s
+simtime-resolution = 1ps
+
+**.vector-recording = true
+**.scalar-recording = true
+
+# ==========================================
+# SPANNING TREE PROTOCOL
+# ==========================================
+*.spine1.hasStp = true
+*.spine2.hasStp = true
+*.leaf1.hasStp = true
+*.leaf2.hasStp = true
+
+# ==========================================
+# LLC CONFIGURATION
+# ==========================================
+*.spine1.llc.typename = "Ieee8022Llc"
+*.spine2.llc.typename = "Ieee8022Llc"
+*.leaf1.llc.typename = "Ieee8022Llc"
+*.leaf2.llc.typename = "Ieee8022Llc"
+
+*.host*.llc.typename = "Ieee8022Llc"
+
+# ==========================================
+# GOLD TRAFFIC
+# host1 -> host8
+# UDP 5000 / DSCP 46 / TOS 184
+# ==========================================
+*.host1.numApps = 1
+*.host1.app[0].typename = "UdpBasicApp"
+*.host1.app[0].destAddresses = "host8"
+*.host1.app[0].destPort = 5000
+*.host1.app[0].messageLength = 1200B
+*.host1.app[0].sendInterval = 235us
+*.host1.app[0].startTime = 35s
+*.host1.app[0].stopTime = 45s
+*.host1.app[0].tos = 184
+
+# ==========================================
+# SILVER TRAFFIC
+# host2 -> host7
+# UDP 5001 / DSCP 26 / TOS 104
+# ==========================================
+*.host2.numApps = 1
+*.host2.app[0].typename = "UdpBasicApp"
+*.host2.app[0].destAddresses = "host7"
+*.host2.app[0].destPort = 5001
+*.host2.app[0].messageLength = 1200B
+*.host2.app[0].sendInterval = 315us
+*.host2.app[0].startTime = 35s
+*.host2.app[0].stopTime = 45s
+*.host2.app[0].tos = 104
+
+# ==========================================
+# BEST EFFORT HIGH-RATE TRAFFIC
+# host3 -> host6
+# UDP 5002 / DSCP 0
+# Offered payload rate approximately 96 Mbps
+# ==========================================
+*.host3.numApps = 1
+*.host3.app[0].typename = "UdpBasicApp"
+*.host3.app[0].destAddresses = "host6"
+*.host3.app[0].destPort = 5002
+*.host3.app[0].messageLength = 1200B
+*.host3.app[0].sendInterval = 100us
+*.host3.app[0].startTime = 35s
+*.host3.app[0].stopTime = 45s
+*.host3.app[0].tos = 0
+
+# ==========================================
+# RECEIVERS
+# ==========================================
+*.host8.numApps = 1
+*.host8.app[0].typename = "UdpSink"
+*.host8.app[0].localPort = 5000
+
+*.host7.numApps = 1
+*.host7.app[0].typename = "UdpSink"
+*.host7.app[0].localPort = 5001
+
+*.host6.numApps = 1
+*.host6.app[0].typename = "UdpSink"
+*.host6.app[0].localPort = 5002
+
+# ==========================================
+# SLA-GUARD CONTROLLER
+# ==========================================
+*.slaGuard.monitoringInterval = 1s
+
+*.slaGuard.trafficEngineeringThreshold = 0.85
+
+*.slaGuard.bestEffortLimit = 60Mbps
+
+*.slaGuard.adaptiveBestEffortRate = 50Mbps
+
+*.slaGuard.linkCapacity = 100Mbps
+
+*.slaGuard.trafficStartTime = 35s
+
+*.slaGuard.trafficStopTime = 45s
+
+# ==========================================
+# CUSTOM PRIORITY QUEUES
+# ==========================================
+*.leaf*.eth[*].queue.typename = "sla_guard.SlaPriorityQueue"
+
+# GOLD: UDP port 5000, TOS 184
+# SILVER: UDP port 5001, TOS 104
+# BEST EFFORT: classifier default output
+*.leaf*.eth[*].queue.classifier.filters = xml("<filters><filter gate='0' protocol='udp' destPort='5000' tos='184' tosMask='255'/><filter gate='1' protocol='udp' destPort='5001' tos='104' tosMask='255'/></filters>")
+
+# ==========================================
+# LINK FAILURE AND RECOVERY
+# ==========================================
+# Connection order in SLA_GuardNetwork.ned:
+# leaf1.ethg[0] -> spine1
+# leaf1.ethg[1] -> spine2
+#
+# Disable leaf1-to-spine1 at 40 seconds.
+# Restore the same channel at 43 seconds.
+#
+*.scenarioManager.script = xml("<scenario><at t='40s'><set-channel-param src-module='leaf1' src-gate='ethg[0]' par='disabled' value='true'/></at><at t='43s'><set-channel-param src-module='leaf1' src-gate='ethg[0]' par='disabled' value='false'/></at></scenario>")
